@@ -1,7 +1,7 @@
 # Multi-Stage Customer Intelligence System
 
 Predicts which telecom customers are likely to leave, sorts them into risk tiers and segments, and suggests a retention action for each.
-
+*Academic project, 2025-26. Added to GitHub in December 2026.*
 **Live demo:** https://soft-torrone-c67f61.netlify.app/
 
 The demo runs entirely in the browser using [stlite](https://github.com/whitphx/stlite), so the first load takes a little while.
