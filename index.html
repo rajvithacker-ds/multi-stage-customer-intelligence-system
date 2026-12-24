@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+<title>Customer Intelligence System</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.css" />
+<style>
+  html, body { margin: 0; background: #E9E9EC; }
+  #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+          background: #232327; z-index: 2147483000; transition: opacity .6s ease; }
+  #boot i { width: 12px; height: 12px; border-radius: 50%; margin: 0 6px; display: block;
+            animation: b 1.2s ease-in-out infinite; }
+  #boot i:nth-child(1) { background: #E07B73; }
+  #boot i:nth-child(2) { background: #7F9AD6; animation-delay: .15s; }
+  #boot i:nth-child(3) { background: #D9B45C; animation-delay: .3s; }
+  @keyframes b { 0%,100% { transform: translateY(0); opacity: .5 } 50% { transform: translateY(-10px); opacity: 1 } }
+</style>
+</head>
+<body>
+<div id="boot"><i></i><i></i><i></i></div>
+<div id="root"></div>
+<script type="module">
+import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.js";
+const opts = {
+ "requirements": [
+  "pandas",
+  "numpy",
+  "scikit-learn",
+  "plotly",
+  "joblib"
+ ],
+ "entrypoint": "streamlit_app/app.py",
+ // app.zip holds the code, dataset and models. Rebuild it with build_app_zip.py.
+ "archives": [{ "url": "./app.zip", "format": "zip" }],
+ "files": {
+  ".streamlit/config.toml": "[theme]\nbase = \"light\"\nprimaryColor = \"#5B78C7\"\nbackgroundColor = \"#E9E9EC\"\nsecondaryBackgroundColor = \"#F7F7F9\"\ntextColor = \"#1E1E22\"\nfont = \"sans serif\"\n\n[server]\nheadless = true\nenableCORS = false\nenableXsrfProtection = true\n\n[browser]\ngatherUsageStats = false\n"
+ },
+ "streamlitConfig": {
+  "theme.base": "light",
+  "theme.primaryColor": "#5B78C7",
+  "theme.backgroundColor": "#E9E9EC",
+  "theme.secondaryBackgroundColor": "#F7F7F9",
+  "theme.textColor": "#1E1E22",
+  "client.toolbarMode": "viewer"
+ }
+};
+// Opened on a page address (e.g. /Predict after a refresh or a shared link):
+// start the app from the site root, then switch to that page once it is ready.
+const startPage = decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "");
+if (startPage) history.replaceState(null, "", "/");
+mount(opts, document.getElementById("root"));
+const hide = () => { const b = document.getElementById("boot"); if (b) { b.style.opacity = 0; setTimeout(() => b.remove(), 700); } };
+const openStartPage = () => {
+  if (!startPage) return true;
+  const link = [...document.querySelectorAll('a[data-testid="stSidebarNavLink"]')]
+    .find(a => (a.getAttribute("href") || "").replace(/\/+$/, "").split("/").pop().toLowerCase() === startPage.toLowerCase());
+  if (link) link.click();
+  return true;
+};
+const t = setInterval(() => {
+  if (document.querySelector('[data-testid="stMainBlockContainer"] h1') && document.querySelector('a[data-testid="stSidebarNavLink"]')) {
+    clearInterval(t); openStartPage(); setTimeout(hide, startPage ? 1500 : 0);
+  }
+}, 300);
+</script>
+</body>
+</html>
